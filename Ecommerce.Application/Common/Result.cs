@@ -50,8 +50,7 @@ namespace Ecommerce.Application.Common
         public static new Result<TValue> Fail(Error error) => new(error);
         public static new Result<TValue> Fail(IReadOnlyList<Error> errors) => new(errors);
 
-        public static implicit operator Result<TValue>(TValue value) => Ok(value);
-        public static implicit operator Result<TValue>(Error error) => Fail(error);
+      
     }
 
    
