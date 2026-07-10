@@ -2,6 +2,7 @@
 using Ecommerce.Application.Common;
 using Ecommerce.Application.Contracts;
 using Ecommerce.Application.DTOs.Products;
+using Ecommerce.Application.Specifications;
 using Ecommerce.Domain.Contracts;
 using Ecommerce.Domain.Entities.Products;
 using System;
@@ -31,12 +32,15 @@ namespace Ecommerce.Application.Services
             return Result<IReadOnlyList<BrandDto>>.Ok(data);
         }
 
-        public async Task<Result<IReadOnlyList<ProductDto>>> GetAllProductsAsync(CancellationToken ct = default)
+        public async Task<Result<PaginatedResult<ProductDto>>> GetAllProductsAsync( ProductQueryParams queryParams, CancellationToken ct = default)
         {
-            var products = await _unitOfWork.GetRepository<Product, int>().GetAllAsync(ct);
-
+            var spec = new ProductWithTypeAndBrandSpec(queryParams);
+            var products = await _unitOfWork.GetRepository<Product, int>().GetAllAsync(spec, ct);
+            var totalCount = await _unitOfWork.GetRepository<Product, int>().CountAsync(new ProductCountSpecifications(queryParams), ct);
             var data = _mapper.Map<IReadOnlyList<ProductDto>>(products);
-            return Result<IReadOnlyList<ProductDto>>.Ok(data);
+            var ressult = new PaginatedResult<ProductDto>(queryParams.PageIndex, queryParams.PageSize, totalCount, data);
+
+            return Result<PaginatedResult<ProductDto>>.Ok(ressult);
         }
 
         public async Task<Result<IReadOnlyList<TypeDto>>> GetAllTypesAsync(CancellationToken ct = default)
@@ -49,7 +53,8 @@ namespace Ecommerce.Application.Services
 
         public async Task<Result<ProductDto>> GetProductByIdAsync(int id, CancellationToken ct = default)
         {
-            var product = await _unitOfWork.GetRepository<Product, int>().GetByIdAsync(id,ct);
+            var spec = new ProductWithTypeAndBrandSpec(id);
+            var product = await _unitOfWork.GetRepository<Product, int>().GetByIdAsync(spec, ct);
             if (product == null)
                 return Result<ProductDto>.Fail(Error.NotFound("product not found", $"product with id {id} not found"));
 

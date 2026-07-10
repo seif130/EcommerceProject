@@ -1,8 +1,10 @@
 
 using Ecommerce.API.Extensions;
 using Ecommerce.Application;
+using Ecommerce.Application.Profiles;
 using Ecommerce.Domain.Contracts;
 using Ecommerce.Infrastructure;
+using Microsoft.Extensions.FileProviders;
 
 namespace Ecommerce.API
 {
@@ -17,7 +19,7 @@ namespace Ecommerce.API
             builder.Services.AddControllers();
             builder.Services.AddInfrastructureServices(builder.Configuration);
             builder.Services.AddApplicationServices();
-            
+            builder.Services.Configure<UrlSettings>(builder.Configuration.GetSection("UrlSettings"));
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -32,6 +34,12 @@ namespace Ecommerce.API
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(Path.Combine(builder.Environment.ContentRootPath, "Files")),
+                RequestPath = "/Files"
+            });
 
             app.UseHttpsRedirection();
 
