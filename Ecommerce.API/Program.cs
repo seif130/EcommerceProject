@@ -4,6 +4,7 @@ using Ecommerce.Application;
 using Ecommerce.Application.Profiles;
 using Ecommerce.Domain.Contracts;
 using Ecommerce.Infrastructure;
+using Ecommerce.Infrastructure.Identity.Service;
 using Microsoft.Extensions.FileProviders;
 
 namespace Ecommerce.API
@@ -20,9 +21,11 @@ namespace Ecommerce.API
             builder.Services.AddInfrastructureServices(builder.Configuration);
             builder.Services.AddApplicationServices();
             builder.Services.Configure<UrlSettings>(builder.Configuration.GetSection("UrlSettings"));
+            builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
 
             var app = builder.Build();
 
@@ -42,7 +45,7 @@ namespace Ecommerce.API
             });
 
             app.UseHttpsRedirection();
-
+            
             app.UseAuthorization();
 
 
